@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+kecs.db
+kecs.db.old
+secret.key
+.venv/

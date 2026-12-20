@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Admin - KECS{% endblock %}
+{% block page %}admin{% endblock %}
+{% block content %}
+
+<div class="admin-links">
+  <a class="btn btn-primary btn-small" href="{{ url_for('analytics_page') }}">View analytics</a>
+</div>
+
+<section>
+  <h2>Requests <span id="inbox-count" class="count"></span></h2>
+  <div id="inbox"><p class="muted">Loading&hellip;</p></div>
+</section>
+
+<section class="card">
+  <h2>Post a disaster notice</h2>
+  <p class="muted">Appears at the top of every connected phone within seconds.</p>
+  <form id="notice-form">
+    <label for="n-type">Type</label>
+    <select id="n-type" required>
+      {% for t in notice_types %}
+        <option value="{{ t }}">{{ t|capitalize }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="n-area">Area</label>
+    <input id="n-area" type="text" maxlength="100" required
+           placeholder="Which area is affected?">
+
+    <label for="n-text">What to do</label>
+    <textarea id="n-text" rows="3" maxlength="500" required
+              placeholder="Clear instructions, e.g. move to higher ground now."></textarea>
+
+    <button type="submit" class="btn btn-primary">Post notice</button>
+    <p id="notice-msg" class="form-msg" role="status"></p>
+  </form>
+</section>
+
+<section>
+  <h2>Active notices</h2>
+  <div id="notices"><p class="muted">Loading&hellip;</p></div>
+</section>
+
+<section class="card danger-zone">
+  <h2>Start fresh</h2>
+  <div class="wipe-item" id="wipe-notices">
+    <h3>Announcements only</h3>
+    <p class="muted">Deletes every disaster notice, active or cleared. User calls stay.</p>
+    <button type="button" class="btn btn-danger-outline" data-role="start">Delete all announcements</button>
+    <div data-role="confirm" hidden>
+      <p><strong>Are you sure?</strong> This cannot be undone.</p>
+      <button type="button" class="btn btn-danger" data-role="yes">Yes, delete announcements</button>
+      <button type="button" class="btn btn-small" data-role="no">Cancel</button>
+    </div>
+    <p class="form-msg" role="status" data-role="msg"></p>
+  </div>
+  <div class="wipe-item" id="wipe-alerts">
+    <h3>User calls only</h3>
+    <p class="muted">Deletes every user request and the replies to them. Announcements stay.</p>
+    <button type="button" class="btn btn-danger-outline" data-role="start">Delete all user calls</button>
+    <div data-role="confirm" hidden>
+      <p><strong>Are you sure?</strong> This cannot be undone.</p>
+      <button type="button" class="btn btn-danger" data-role="yes">Yes, delete user calls</button>
+      <button type="button" class="btn btn-small" data-role="no">Cancel</button>
+    </div>
+    <p class="form-msg" role="status" data-role="msg"></p>
+  </div>
+  <div class="wipe-item" id="wipe-all">
+    <h3>Everything</h3>
+    <p class="muted">Deletes all announcements, user calls and replies.</p>
+    <button type="button" class="btn btn-danger-outline" data-role="start">Clear everything</button>
+    <div data-role="confirm" hidden>
+      <p><strong>Are you sure?</strong> This cannot be undone.</p>
+      <button type="button" class="btn btn-danger" data-role="yes">Yes, delete everything</button>
+      <button type="button" class="btn btn-small" data-role="no">Cancel</button>
+    </div>
+    <p class="form-msg" role="status" data-role="msg"></p>
+  </div>
+</section>
+
+{% endblock %}

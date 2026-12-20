@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}KECS{% endblock %}
+{% block page %}home{% endblock %}
+{% block content %}
+
+<section>
+  <h2>Disaster notices</h2>
+  <div id="notices"><p class="muted">Loading&hellip;</p></div>
+</section>
+
+<section class="card">
+  <h2>Send Alert</h2>
+  <p class="muted">This goes straight to the rescue team.</p>
+  <form id="alert-form" autocomplete="off">
+    <label for="name">Your name</label>
+    <input id="name" name="name" type="text" maxlength="60" required
+           placeholder="Full name">
+
+    <label for="type">What is happening?</label>
+    <input id="type" name="type" type="text" maxlength="40" required
+           list="type-suggestions" placeholder="e.g. fire, flood, someone fainted">
+    <datalist id="type-suggestions">
+      {% for t in alert_types %}
+        <option value="{{ t|capitalize }}"></option>
+      {% endfor %}
+    </datalist>
+
+    <label for="floor">Floor</label>
+    <select id="floor" name="floor" required>
+      {% for f in floors %}
+        <option value="{{ f }}">{{ f }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="room">Room</label>
+    <!-- JavaScript fills this in with the rooms on the chosen floor -->
+    <select id="room" name="room" required data-rooms='{{ rooms_by_floor|tojson }}'>
+      <option value="" disabled selected>Choose your room</option>
+    </select>
+
+    <label for="message">Message <span class="muted">(optional)</span></label>
+    <textarea id="message" name="message" rows="3" maxlength="500"
+              placeholder="What happened? How many people need help?"></textarea>
+
+    <button type="submit" class="btn btn-danger">Send Alert</button>
+    <p id="form-msg" class="form-msg" role="status"></p>
+  </form>
+</section>
+
+<section>
+  <h2>My alerts</h2>
+  <div id="my-alerts"><p class="muted">Loading&hellip;</p></div>
+</section>
+
+{% endblock %}

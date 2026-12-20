@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}KECS{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-page="{% block page %}{% endblock %}">
+  <header class="topbar">
+    <span class="logo">KECS</span>
+    {% block topright %}
+      {% if user %}
+        <span class="who">{{ user['name'] }}</span>
+        <a class="logout" href="{{ url_for('logout') }}">Log out</a>
+      {% else %}
+        <a class="admin-btn" href="{{ url_for('login') }}">Admin</a>
+      {% endif %}
+    {% endblock %}
+  </header>
+
+  <!-- JavaScript shows this when the host phone can't be reached -->
+  <div id="offline-banner" class="offline" hidden>
+    Lost connection to the host phone. Trying again&hellip;
+  </div>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
