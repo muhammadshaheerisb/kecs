@@ -31,7 +31,7 @@ KECS is a locally hosted website for reporting emergencies and natural disasters
 | Werkzeug | Storing the admin PIN as a hash |
 | Termux | Running the server on an Android phone |
 
-## Setup and run instructions
+## Setup and run  instructions
 
 ### 1. Install (Termux on the host phone)
 
