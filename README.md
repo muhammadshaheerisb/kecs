@@ -12,7 +12,7 @@ KECS is a locally hosted website for reporting emergencies and natural disasters
 
 **The admin / rescue team (PIN login) can:**
 
-- see incoming requests, newest first (latest 100)
+- see incoming requests, newest first  (latest 100)
 - mark requests as picked up and reply to them
 - post and clear disaster notices
 - view analytics: alerts by type, floor, room and hour, pick-up rate and response time
