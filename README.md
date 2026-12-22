@@ -1,76 +1,165 @@
-# KECS: Offline Emergency Alerts over a Phone Hotspot
+# KECS
 
-## Overview of the project
+**KECS (Keces Emergency Communication System)** is a lightweight, offline emergency reporting and rescue coordination website. It runs on a single Android phone or laptop and is accessible to nearby devices through a phone hotspot.
 
-KECS is a locally hosted website for reporting emergencies and natural disasters. One Android phone (the **host**) runs the server and shares its hotspot. Everyone else joins that hotspot and opens the site in a browser. No Wi-Fi router, SIM or internet is needed.
+An internet connection, mobile signal, and Wi-Fi router are not required.
 
-**Anyone on the hotspot (no login) can:**
+## Features
 
-- read disaster notices
-- send an alert with their name, the emergency (in their own words), floor, room and an optional message
-- see whether their alert is "Sent" or "Picked up", and read replies
+### Emergency reporting
+- Submit alerts for floods, earthquakes, fires, landslides, or medical emergencies
+- Include a name, floor, room, and optional message
+- Track alert status: **Sent** or **Picked up**
+- View rescue team replies
 
-**The admin / rescue team (PIN login) can:**
+### Rescue team dashboard
+- Review incoming alerts in newest-first order
+- Mark alerts as picked up
+- Reply to individual reports
+- Publish and clear disaster notices
+- View alert and response analytics
+- Delete announcements, alerts, or all stored project data
 
-- see incoming requests, newest first  (latest 100)
-- mark requests as picked up and reply to them
-- post and clear disaster notices
-- view analytics: alerts by type, floor, room and hour, pick-up rate and response time
-- delete all announcements, all user calls, or everything
+### Offline operation
+- Flask serves the website locally
+- SQLite stores alerts, notices, replies, and team information
+- Devices connect through the host phone's hotspot
+- Live updates refresh automatically in the browser
 
-**Limitations:** names are self-entered, so fake alerts are possible. The team shares one admin PIN. A sender who switches browsers or clears site data can no longer see their earlier alerts.
+## Screenshots
 
-## Technologies used
+| Home | Alert form | Sent alert |
+|---|---|---|
+| ![KECS home](docs/screenshots/home.png) | ![KECS form](docs/screenshots/form.png) | ![Sent alert](docs/screenshots/sent.png) |
 
-| Technology | Used for |
+| Rescue inbox | Analytics |
 |---|---|
-| Python 3 and Flask | Web server and JSON API |
-| SQLite | Database (`users`, `alerts`, `messages`, `notices`) |
-| HTML (Jinja templates) and CSS | Pages and styling |
-| JavaScript | Forms and live updates every 3 seconds |
-| Werkzeug | Storing the admin PIN as a hash |
-| Termux | Running the server on an Android phone |
+| ![Rescue team inbox](docs/screenshots/inbox.png) | ![KECS analytics](docs/screenshots/analytics.png) |
 
-## Setup and run  instructions
+## Technology
 
-### 1. Install (Termux on the host phone)
+| Component | Technology |
+|---|---|
+| Backend | Python 3, Flask |
+| Database | SQLite |
+| Frontend | HTML, Jinja templates, CSS, JavaScript |
+| Security | Werkzeug password hashing |
+| Android runtime | Termux |
 
+## Project structure
+
+```text
+kecs/
+├── app.py                  # Flask application, API, database, and routes
+├── seed_demo.py            # Optional demo data generator
+├── requirements.txt        # Python dependencies
+├── static/
+│   ├── app.js              # Browser refresh and interaction logic
+│   └── style.css
+├── templates/
+│   ├── base.html
+│   ├── home.html
+│   ├── login.html
+│   ├── admin.html
+│   └── analytics.html
+└── docs/
+    ├── screenshots/
+    ├── KECS_Project_Report.docx
+    └── KECS_ICT_Presentation.pptx
 ```
-pkg update
-pkg install python git
-pip install flask
-termux-wake-lock
+
+## Running KECS
+
+### Prerequisites
+
+- Python 3
+- Flask
+
+Install Flask with:
+
+```bash
+pip install -r requirements.txt
 ```
 
-On a laptop, install Python 3 and run `pip install -r requirements.txt`.
+### Start the server
 
-### 2. Get the code and run it
+From the project directory:
 
-```
-git clone <repository-link> kecs
-cd kecs
+```bash
 python app.py
 ```
 
-Run these from the folder that contains `app.py`. The database `kecs.db` is created on the first run.
+The application listens on port `5000` and creates `kecs.db` automatically on the first run.
 
-### 3. Connect other devices
+Open it locally at:
 
-1. Turn on the hotspot on the host phone.
-2. Connect the other phone or laptop to it.
-3. Find the **Gateway / Router** address in its Wi-Fi details (often `192.168.43.1`).
-4. Open `http://<that-address>:5000` in the browser.
-
-On the host itself, open `http://localhost:5000`.
-
-### 4. Admin login
-
-Tap **Admin** in the top right corner and enter the PIN (default `1234`). To change it, edit `ADMIN_PIN` in `app.py` and restart the server. After 5 wrong PINs, that device is locked out for one minute.
-
-### 5. Demo data (optional)
-
+```text
+http://localhost:5000
 ```
+
+## Connect other devices
+
+1. Start KECS on the host phone or laptop.
+2. Turn on the phone hotspot.
+3. Connect the other devices to that hotspot.
+4. Find the host device's hotspot gateway or IP address.
+5. Open `http://<host-ip>:5000` in the browser.
+
+Android hotspots commonly use addresses such as `192.168.43.1`, but the actual gateway address shown in the connected device's network settings should be used.
+
+## Termux setup
+
+The project can be run directly on an Android phone with Termux:
+
+```bash
+pkg update
+pkg install python git
+pip install -r requirements.txt
+termux-wake-lock
+python app.py
+```
+
+Termux keeps the server running more reliably when wake-lock is enabled.
+
+## Admin access
+
+Open **Admin** in the navigation and enter the rescue team PIN.
+
+The default PIN is:
+
+```text
+1234
+```
+
+Change `ADMIN_PIN` near the top of `app.py` before deployment:
+
+```python
+ADMIN_PIN = "replace-with-a-private-pin"
+```
+
+Restart the server after changing the PIN. Wrong PIN attempts are limited to five within a minute.
+
+## Demo data
+
+To add sample alerts for testing the dashboard and analytics:
+
+```bash
 python seed_demo.py
 ```
 
-This adds 36 sample alerts for the analytics page. Remove them with **Delete all user calls** (this deletes real calls too).
+The demo data can be removed from the admin dashboard by selecting **Delete all user calls**.
+
+## Configuration
+
+- Change the listening address or port by editing `HOST` and `PORT` in `app.py`.
+- Change the admin PIN by editing `ADMIN_PIN`.
+- Set `KECS_DB` to use a different SQLite database path, which is useful for testing.
+- The application stores its Flask session key in `secret.key`.
+
+## Important limitations
+
+- KECS is intended for a trusted local hotspot, not as a public emergency service.
+- Alert names are user-entered and cannot independently verify identity.
+- The rescue team shares one admin PIN.
+- A sender using a different browser or clearing browser data may lose access to the sender token used to track earlier alerts.
+- Database, session key, and application files should be kept private and backed up regularly.
